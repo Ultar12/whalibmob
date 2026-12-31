@@ -188,6 +188,14 @@ async function main() {
 main().catch(err => { console.error(err.message || err); process.exit(1) })
 ```
 
+## Telegram multi-account primary controller
+
+[`examples/telegram-bot.js`](examples/telegram-bot.js) manages multiple WhatsApp primary sessions from one admin-only Telegram bot. Send an international phone number as a plain Telegram message to start the registration-code request automatically; the bot replies “Processing login…” and edits that reply to show the result. When it requests a code, reply directly to that bot message with the code; both `123445` and `123-455` styles are accepted, and the bot verifies and connects the account automatically. `/verify <number> <code>` remains available as a manual fallback. `/login <number>` is an alias for sending a number, `/connect <number>` reconnects a saved primary, and `/pair <primary-number> <8-character-code>` approves a companion request. The 8-character code comes from the companion's WhatsApp Web screen; the primary bot receives an invitation notice and runs the library's full approval/bootstrap workflow. A request ID is only needed if the bot reports multiple pending companion requests, so it can select the intended Web session. Partial history handoff requires explicit approval using the Telegram buttons.
+
+Other commands are `/pair-requests <number>`, `/accounts`, `/status [number]`, and `/stop <number>`. Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the environment; on Heroku, set them as Config Vars, not in a committed `.env` file. Install dependencies with `npm install` and start the controller with `npm start`. On Heroku the bot binds the assigned `PORT` for the web dyno while Telegram updates continue over long polling.
+
+The primary message store is enabled for companion history handoff, and incoming text messages are forwarded to the admin chat. Treat the session directory and its message history as sensitive. **This example still uses whalibmob's file-based session storage; it does not use `DATABASE_URL` or persist sessions in PostgreSQL.** Heroku's dyno filesystem is ephemeral, so sessions can be lost on restart until PostgreSQL-backed client storage is implemented. Never commit a real Telegram token or database URL. Use only accounts you control.
+
 The client reconnects by itself after a dropped connection — do not create a new one on `disconnected`. Prefer no code at all? The [CLI](https://github.com/Kunboruto20/whalibmob/blob/main/docs/cli-getting-started.md#cli--getting-started) does the same in a few commands: request the code, register, connect, then `/send`. A brand-new account is watched closely by WhatsApp's anti-abuse checks, so send the first messages to people who have your number saved — see [Accounts](https://github.com/Kunboruto20/whalibmob/blob/main/docs/accounts.md#why-registration-can-be-blocked--the-anti-abuse-landscape).
 
 > [!NOTE]

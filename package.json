@@ -28,6 +28,7 @@
   ],
   "type": "commonjs",
   "scripts": {
+    "start": "node examples/telegram-bot.js",
     "test": "node --test",
     "test:types": "tsc --noEmit --strict --skipLibCheck index.d.ts && tsc --noEmit --strict --skipLibCheck --types node types/usage-check.ts",
     "test:all": "npm test && npm run test:types"
@@ -78,6 +79,7 @@
     "axios": "^1.7.2",
     "curve25519-js": "^0.0.4",
     "dotenv": "^16.4.5",
+    "grammy": "^1.48.1",
     "pino": "^9.0.0",
     "protobufjs": "^7.6.6",
     "uuid": "^11.1.0",
